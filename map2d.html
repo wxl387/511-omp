@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Map · 511 OMP</title><link rel="stylesheet" href="map2d.css?v=b4ad21ac20"><style id="pvPage"></style></head><body>
+<header><h1>JCRNJ05 <span class="sub">纽酷新泽西05仓 · interactive map</span></h1>
+<input id="q" placeholder="Search SKU or product…" style="width:230px">
+<select id="mode"><option value="cube">volume fill %</option><option value="heat">positions in use per bay</option><option value="multi">multi-SKU slots</option><option value="prop">stock property</option><option value="plain">plain</option></select>
+<label class="sub"><input type="checkbox" id="emptyOnly"> empties only</label>
+<span id="loadStat" class="sub" hidden></span>
+<span id="stat" class="sub"></span><span id="warn" class="sub" style="color:#e0a13a"></span></header>
+<div class="wrap"><div class="map">
+<div class="toolbar">
+ <div class="grp"><span class="grplab">① Inventory<br>what's where</span>
+  <button class="x" data-act="showList" data-arg="occ" title="Every occupied location with its SKU(s), quantity and customer, one block per rack aisle / zone. Opens a print view — print it, save it as a PDF, or download the CSV (which also has the sizes).">🖨 Occupied</button>
+  <button class="x" data-act="showList" data-arg="empty" title="Printable list of empty locations: one block per rack aisle 906→916 and one per zone (P1 / P6 with their BG floor level, L lanes, docks, Storage, Wall). Opens a print view — print it, save it as a PDF, or download the same list as a CSV. Not listed (do not putaway): pillar columns 柱子, safety-path walkway bays 17-20/47-50, L overflow positions, and the temporary / office zones.">🖨 Empty list</button>
+  <button class="x" data-act="showList" data-arg="multi" title="Locations that hold 2 or more different SKUs, one block per rack aisle / zone. Opens a print view (print / PDF / CSV).">🖨 Multi-SKU</button>
+  <button class="x" data-act="showList" data-arg="hits" title="Locations matching whatever is typed in the Search box above, one block per rack aisle / zone. Opens a print view (print / PDF / CSV).">🖨 Search hits</button>
+  <button class="x" data-act="showList" data-arg="nosize" title="Worksheet, one block per rack aisle / zone: every SKU in stock with no L × W × H on file. Cube fill and the consolidation rules cannot judge these, so their pallets are never offered for a move — measure one unit, write it in, enter it in the WMS. Opens a print view (print / PDF / CSV).">🖨 No-size SKUs</button>
+  <button class="x" data-act="showHealth" title="Data-hygiene report: stock stranded in demolition aisles / virtual codes, occupied safety-path slots, SKUs with no dimensions, physically-impossible >100% pallets, pillar candidates">Σ Health</button>
+ </div>
+ <div class="grp"><span class="grplab">② Fill analysis<br>how full</span>
+  <button class="x" data-act="showList" data-arg="lowcube" title="Every location below the threshold % — the under-filled list with its ease rank, one block per rack aisle / zone. Opens a print view (print / PDF / CSV).">🖨 Under-filled &lt;</button>
+  <input id="cubeThresh" type="number" value="30" min="0" max="100" step="5" style="width:46px" title="Threshold used by Under-filled list and the map highlight"><span class="sub">%</span>
+  <label class="sub" title="Dim everything on the map except locations below the cube threshold %"><input type="checkbox" id="mergeHi"> show on map</label>
+  <span class="sub">|</span>
+  <button class="x" data-act="showList" data-arg="lowstock" title="Every occupied location whose TOTAL stock quantity is below the threshold — all zones, one block per rack aisle / zone. Opens a print view (print / PDF / CSV).">🖨 Low stock &lt;</button>
+  <input id="qtyThresh" type="number" value="10" min="1" step="1" style="width:52px" title="Stock-quantity threshold (units) used by the Low-stock list and its map highlight"><span class="sub">u</span>
+  <label class="sub" title="Dim everything on the map except locations with total qty below the threshold"><input type="checkbox" id="lowHi"> show on map</label>
+ </div>
+ <div class="grp"><span class="grplab">③ Consolidation<br>what to move</span>
+  <button class="x primary" data-act="showList" data-arg="action" title="THE picker list: every recommended move (→P / same-SKU merge / cross-SKU merge) with From → To and a tick box, one block per aisle in walk order. Opens a print view (print / PDF / CSV).">★ Action list</button>
+  <button class="x" data-act="showList" data-arg="aisles" title="One printable page: every rack aisle on one line — positions, occupied, free for putaway, cube fill, what the Action list moves out of it (→ P now / → P later / same-SKU / cross-SKU), the slots that frees and what is left. Shows where consolidation pays most. (print / PDF / CSV)">🖨 Aisle summary</button>
+  <button class="x" data-act="showRecovery" title="On-screen summary: total rack slots freeable across all three strategies">Σ Summary</button>
+  <button class="x" data-act="showTrend" title="Progress over time: each data load is snapshotted (occupancy by zone, usable empties, freeable slots) so you can see whether consolidation is winning">Σ Trend</button>
+  <span class="sub">· or by strategy:</span>
+  <button class="x ghost" data-act="showList" data-arg="movep" title="Printable, one block per aisle: SKUs whose ONLY location is one rack slot and are small enough for new P (fits a 60×38×30 cm box, ≤3 boxes). A Review column flags bulky-named items (hose/saw/carpet/lamp…) whose recorded size may be understated.">→P 1-loc</button>
+  <button class="x ghost" data-act="showList" data-arg="merge" title="Printable: same-SKU — pallets of the same SKU consolidated to the fewest pallets, filed under the aisle of the pallet that stays">same-SKU merge</button>
+  <button class="x ghost" data-act="showList" data-arg="cross" title="Printable: cross-SKU — pack different SKUs (each on an under-filled pallet) onto one pallet, filed under the aisle of the pallet that stays">cross-SKU pairs ≤</button>
+  <input id="maxPer" type="number" value="3" min="2" max="20" step="1" style="width:40px" title="Max different SKUs allowed on one consolidated pallet (cross-SKU)"><span class="sub">/plt</span>
+  <button class="x ghost" data-act="showList" data-arg="pmerge" title="Printable: the same SKU alone in 2 or more P pick-faces whose whole quantity would fit in fewer boxes — every pick-face it gives back makes room for one more → P move from the racks">P merge</button>
+  <button class="x ghost" data-act="showList" data-arg="spread" title="Printable diagnostic: which SKUs are split across multiple locations, filed under the aisle / zone holding most of their units">SKU spread</button>
+ </div>
+</div>
+<div class="sub" style="margin:0 0 8px 2px">Tip: every list button opens a printable page, one block per aisle / zone — print it, save it as a PDF or download the CSV · hover a button for what it lists · each rack bay = 2 side-by-side positions 001 | 002 · <span style="outline:1px solid #9a754a;background:repeating-linear-gradient(45deg,#6b4f2a,#6b4f2a 2px,#3a2c19 2px,#3a2c19 4px);padding:0 6px">▦</span> brown-hatched column = likely 柱子 (pillar), blocked for putaway</div>
+<div class="legend" id="legend"></div><div class="zones" id="zones"></div>
+<div class="floorscroll"><div class="floorin"><div class="regionlab" style="text-align:center;color:var(--mut)">▲ BACK (906 end) ▲</div>
+<div class="floor">
+ <div class="dl" id="dockLeft"></div>
+ <div class="dlf" id="dockLeftFront"></div>
+ <div class="front"><div class="frontin">
+  <div class="sblk" id="sArea"></div>
+  <div class="frow"><div class="lblk" id="lArea"></div><div class="pblk" id="pArea"></div></div>
+  <div class="fwall"><div id="wArea"></div><div class="gate">▼ ENTRANCE ▼</div><div id="orArea"></div></div>
+ </div></div>
+ <div class="center"><div id="racks"></div></div>
+ <div class="dr" id="dockRight"></div>
+</div>
+<div class="regionlab" style="text-align:center;color:var(--mut)">▼ FRONT WALL (919 end) ▼</div></div></div></div>
+<div class="side det" id="side"><div class="sub">Click any bay to inspect every shelf, both side-by-side positions (001/002), and each SKU with its 📐 size (L×W×H cm · kg). Search a SKU to highlight where it lives. Yellow corner = slot shared by 2+ SKUs.</div></div></div>
+<div class="pv" id="pv">
+ <div class="pvbar">
+  <select id="pvList" title="Switch to another list — the view stays open. Cube fill % and By-SKU plan have no toolbar button: they are at the bottom of this menu."></select>
+  <button class="x primary" data-act="print" title="Opens the print dialog with only this list. To keep a file instead, pick “Save as PDF” as the destination.">🖨 Print / save as PDF</button>
+  <button class="x" id="pvCsv" data-act="pvCSV">⬇ CSV</button>
+  <label id="pvParamW" style="display:none" title="The threshold this list uses — the same number as in the toolbar on the map"><span id="pvParamPre"></span> <input type="number" id="pvParam" style="width:56px"> <span id="pvParamPost"></span></label>
+  <label id="pvSortW" style="display:none" title="Order of the lines inside each aisle / zone">order <select id="pvSort"><option value="walk">walk order</option><option value="rank">ranked</option></select></label>
+  <label id="pvLevelW" title="Racks only: instead of one run of codes in walk order (bay 01 → 66), show each aisle as five rows, one per level A–E"><input type="checkbox" id="pvLevel"> racks split by level A–E</label>
+  <label id="pvBreakW" title="Start every aisle and every zone on its own sheet — for handing one sheet to each person or area"><input type="checkbox" id="pvBreak"> new page for each aisle / zone</label>
+  <label>text <select id="pvSize"><option value="s">small</option><option value="m">normal</option><option value="l">large</option></select></label>
+  <span id="pvInfo" class="sub"></span>
+  <button class="x" style="margin-left:auto" data-act="closeList">✕ Close</button>
+  <div class="pvchips" id="pvKinds"></div>
+  <div class="pvchips" id="pvChips"></div>
+ </div>
+ <div class="pvpaper" id="pvPaper"></div>
+</div>
+<script id="data" type="application/json"></script>
+</body></html>

@@ -1,0 +1,13 @@
+/* The office pages on github.io: the few rules their frame adds to omp.css (the passcode card, the "Updated" line). */
+[hidden]{display:none !important}
+.gate .card .err{margin:14px 0 0}
+.gate .card form{margin-top:14px}
+.nav .foot .upd{color:var(--nav-ink)}
+.nav .foot .acts{white-space:nowrap}
+.stale{background:var(--warn-bg);color:var(--warn);margin:0 0 14px}
+@media (max-width:860px){
+  .nav .foot .upd .ago{display:none}                               /* the top bar has room for the time only */
+  .nav .foot .upd{font-size:12.5px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mapbox .stale{margin:0}
+}
+@media (max-width:360px){.nav .foot .upd .w{display:none}}

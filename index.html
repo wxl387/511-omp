@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>511 OMP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317212c'/%3E%3Cpath d='M7 23V13l9-5 9 5v10h-5v-7h-8v7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="omp.css?v=b4ad21ac20">
+<link rel="stylesheet" href="site.css?v=b4ad21ac20">
+</head>
+<body data-v="b4ad21ac20">
+<div id="lock" class="gate" hidden>
+  <div class="card">
+    <h1>511 OMP</h1>
+    <p class="muted">Enter the passcode to open the office pages. It is the same passcode as for the 511 board.</p>
+    <form id="lockf" autocomplete="off">
+      <div class="field"><label for="pc">Passcode</label><input id="pc" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" required></div>
+      <label class="pick" style="margin-bottom:14px"><input id="rem" type="checkbox" checked> Remember on this device</label>
+      <button id="unlock" class="btn primary" type="submit">Open</button>
+    </form>
+    <div id="err" class="err" role="alert" hidden></div>
+  </div>
+</div>
+<div id="app" class="shell" hidden>
+  <header class="nav">
+    <div class="brand">511 OMP<small id="wh"></small></div>
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="foot">
+      <div class="stockat" id="stockat"></div>
+      <div id="upd" class="upd"></div>
+      <div class="acts"><button id="refb" class="linkbtn" type="button" title="Look for newer pages now">Refresh</button> · <button id="lockb" class="linkbtn" type="button" title="Forget the passcode on this device">Lock</button></div>
+    </div>
+  </header>
+  <main>
+    <div id="stale" class="note stale" role="status" hidden></div>
+    <div id="page"></div>
+    <div id="mapbox" hidden></div>
+    <div id="map2dbox" hidden></div>
+  </main>
+</div>
+<noscript><div class="gate"><div class="card"><h1>511 OMP</h1><p>These pages need JavaScript.</p></div></div></noscript>
+<script src="stock.js?v=b4ad21ac20"></script>
+<script src="site.js?v=b4ad21ac20"></script>
+</body>
+</html>
